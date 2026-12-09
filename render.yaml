@@ -39,11 +39,11 @@ services:
       - key: REFRESH_TOKEN_DAYS
         value: "14"
       - key: WEB_ORIGIN
-        value: https://peoplecore-web.onrender.com
+        value: https://peoplecore-web-jogg.onrender.com
       - key: PAYROLL_URL
-        value: https://peoplecore-payroll.onrender.com
+        value: https://peoplecore-payroll-jogg.onrender.com
       - key: ANALYTICS_URL
-        value: https://peoplecore-analytics.onrender.com
+        value: https://peoplecore-analytics-jogg.onrender.com
       - key: AI_ENABLED
         value: "true"
       - key: AI_PROVIDER
@@ -106,6 +106,6 @@ services:
     region: singapore
     envVars:
       - key: NEXT_PUBLIC_API_URL
-        value: https://peoplecore-api.onrender.com/api/v1
+        value: https://peoplecore-api-jogg.onrender.com/api/v1
       - key: PORT
         value: "3000"
