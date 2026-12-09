@@ -22,6 +22,16 @@ A runnable monorepo implementing the PeopleCore project brief (15 mandatory asse
 
 Change these in `.env` / `docker-compose.yml` if a port is already occupied. Container-to-container URLs use Compose service names and internal ports.
 
+## Windows PowerShell port-check note
+
+If your PowerShell policy blocks the unsigned helper script, run it in a one-off PowerShell process without changing your machine or user execution policy:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check-ports.ps1
+```
+
+This bypass applies only to that child process. You can also skip the optional port-check script and run Docker Compose directly; Compose will report a host-port conflict if one exists.
+
 ## Run the whole stack
 Requirements: Docker Desktop with Compose, Git.
 
@@ -66,7 +76,7 @@ See `.env.example`. Never commit `.env`. `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRE
 1. Create an organization account (Admin) and sign in.
 2. Add departments and employees; create employees with real names/contact info from your own synthetic test set.
 3. Set salary components and shifts.
-4. Clock in/out; submit and approve leave. Balances are updated inside a serializable transaction.
+4. Sign in with a linked employee account to clock in/out and submit leave (the initial Admin sign-up is not automatically an employee profile). Managers/HR approve leave; balances are updated inside a serializable transaction.
 5. Prepare a payroll period. Payroll is calculated by the Python Decimal engine; period uniqueness and payslip uniqueness prevent duplicate runs.
 6. Employees can see their own payslips; HR / Payroll / Admin can see permitted workforce payroll records.
 7. Upload and download employee documents through authorized API routes.
@@ -135,3 +145,6 @@ cd apps/web; npm install; npm run typecheck
 - `docs/DATA_MODEL.md`
 - `docs/DEMO_SCRIPT.md`
 - `docs/VALIDATION_REPORT.md`
+- `docs/ER_DIAGRAM.md`
+- `docs/SUBMISSION_STATUS.md`
+- `docs/GITHUB_SUBMISSION.md`
