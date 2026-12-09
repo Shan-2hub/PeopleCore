@@ -2,12 +2,12 @@
 
 ## Before pushing
 
-- [ ] Apply `PeopleCore_Leave_Form_Polish_Patch.zip` to the current project folder, or use the updated source archive.
-- [ ] Run `docker compose up --build -d web`.
+- [x] Include leave form polish in `apps/web/src/app/page.tsx` (remote `main` blob matches the locally built source).
+- [x] Rebuild the frontend with `docker compose up --build -d web`; the user reported the build and containers succeeded.
 - [ ] Sign in with a linked employee account and submit a leave request with a reason of at least eight characters.
 - [ ] Verify the leave request appears in the table and remains after a page refresh.
 - [ ] Sign in with a Manager (when assigned) and then HR/Admin to verify the approval stages and leave balance update.
-- [ ] Run the documented API and Python tests; retain the terminal output.
+- [ ] Re-run the API Jest/typecheck and Python tests; retain the terminal output.
 - [ ] Confirm `.env` is ignored and contains no tracked secrets.
 
 ## Push to GitHub
@@ -17,7 +17,7 @@ Create an empty `PeopleCore` repository, then follow `docs/GITHUB_SUBMISSION.md`
 ## Evidence to submit
 
 - [ ] GitHub repository URL and commit history.
-- [ ] GitHub Actions green run.
+- [ ] GitHub Actions green run after the CI configuration fix.
 - [ ] Application screenshots or a short screen recording covering registration, employee account creation, attendance, leave request/approval, payroll calculation/idempotency, payslip, documents, assistant fallback/evidence, and audit trail.
 - [ ] API documentation URL/collection and architecture + ER diagrams.
 - [ ] Test report and known-limitations statement from `docs/SUBMISSION_STATUS.md`.
