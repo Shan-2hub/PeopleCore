@@ -9,8 +9,10 @@ JWT_SECRET = os.getenv('JWT_ACCESS_SECRET', '')
 RAW_DB = os.getenv('DATABASE_URL', '')
 if RAW_DB:
     parts = urlsplit(RAW_DB)
-    query_string = urlencode([(k, v) for k, v in parse_qsl(parts.query) if k != 'schema'])
-    DB = urlunsplit((parts.scheme, parts.netloc, parts.path, query_string, parts.fragment))
+    # Shared Render Postgres: keep analytics queries inside the isolated PeopleCore schema.
+    query = [(k, v) for k, v in parse_qsl(parts.query) if k not in {'schema', 'options'}]
+    query.append(('options', '-csearch_path=peoplecore'))
+    DB = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
 else:
     DB = ''
 
