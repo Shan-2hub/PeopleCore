@@ -1,50 +1,53 @@
-# PeopleCore validation report
+# PeopleCore validation and deployment report
 
-This report separates checks executed in the build environment from checks that require Docker, PostgreSQL/Redis services, or dependency installation.
+Updated: 10 December 2026. This report distinguishes automated checks, local user evidence and cloud deployment status.
 
-## Executed successfully
+## Automated checks
 
-| Check | Result | Evidence source |
+| Check | Result | Evidence |
 |---|---|---|
-| Payroll FastAPI tests (`pytest -q`) | 5 passed | Re-run in this build environment on 10 Dec 2026 |
-| Analytics FastAPI tests (`pytest -q`) | 3 passed | Re-run in this build environment on 10 Dec 2026 |
-| Python compile check (`compileall`) | Passed | Re-run in this build environment |
-| TypeScript/TSX syntax transpilation | 0 syntax diagnostics for the leave UI and API client polish | Re-run in this build environment; syntax-only check |
-| `docker-compose.yml` and GitHub Actions YAML parse | Passed | Parsed in this build environment |
-| Project JSON files parse | Passed | Parsed in this build environment |
-| API Docker production build | Passed | User's Windows Docker output: `docker compose build api` completed and image exported |
-| Next.js production image build | Passed before latest leave-form polish | User's earlier Compose output showed `RUN npm run build` and image export completed |
-| Full Compose startup | Passed | User's Windows output showed all seven services started; PostgreSQL, Redis, API, Payroll and Analytics healthy |
-| Express API readiness | HTTP 200; `database: connected` | User-run `GET http://localhost:4017/api/v1/health` |
+| API TypeScript typecheck | Passed | GitHub Actions Node job on commit 61692f9 |
+| API Jest/Supertest | Passed | GitHub Actions Node job |
+| Frontend TypeScript typecheck | Passed | GitHub Actions Node job |
+| Payroll pytest | Passed | GitHub Actions Python payroll job |
+| Analytics pytest | Passed | GitHub Actions Python analytics job |
+| Docker builds | Passed | GitHub Actions builds API, Payroll, Analytics and Web |
+| Full CI quality gates | Passed | https://github.com/Shan-2hub/PeopleCore/actions/runs/48422749148 |
+| Local Docker Compose | Passed | User's Windows output showed all seven containers up |
+| Local API health | HTTP 200, database connected | User-run GET localhost:4017/api/v1/health |
 
-## Latest leave-form polish
+## Hosted deployment
 
-The leave screen now loads the employee list needed by the leave-entitlement form, enforces a required leave type and a minimum eight-character reason in the browser, keeps submitted values when the API returns a validation error, and resets form state only after a successful save. Leave-request, holiday, and leave-entitlement forms now use separate state keys. The API client displays Zod field-level validation details rather than only the generic `Please check the submitted fields` message. Both modified web files passed a TypeScript syntax transpilation check; rerun the complete web Docker build and test a leave request on the user's machine before treating this final polish as validated.
+| Service | URL | Status |
+|---|---|---|
+| Web | https://peoplecore-web-jogg.onrender.com | Render deployment live |
+| Express API | https://peoplecore-api-jogg.onrender.com | Render deployment live |
+| Payroll | https://peoplecore-payroll-jogg.onrender.com | Render deployment live |
+| Analytics | https://peoplecore-analytics-jogg.onrender.com | Render deployment live |
 
-## Not yet evidenced
+The API startup script creates the separate `peoplecore` PostgreSQL schema, appends `schema=peoplecore` to the Prisma connection URL, then runs `prisma db push`. The Render runtime log recorded successful Prisma schema synchronization and `PeopleCore API listening on 4000`. A read-only database catalog check confirmed 23 tables under `peoplecore`.
 
-- Express API Jest/Supertest test suite and full dependency-aware frontend typecheck after the latest leave polish.
-- Playwright browser E2E tests and full API-to-Postgres/Redis integration boundary tests.
-- GitHub Actions run result (the workflow is committed in the source tree but has not yet run on a PeopleCore repository).
-- Public cloud deployment, HTTPS, encrypted offsite backups, restore drill, external monitoring, and public application/API URLs.
-- Captured screenshots or a demo recording showing the required review scenarios.
+## Shared Postgres/Redis isolation
 
-Run the remaining automated checks on the target Windows machine after applying the leave-form patch. `scripts/verify.ps1` checks the four local HTTP service endpoints. `scripts/check-ports.ps1` checks the selected host ports before startup.
+The pre-existing FinCore Postgres instance was reused without altering other schemas. PeopleCore's initialization command is limited to `CREATE SCHEMA IF NOT EXISTS peoplecore`; Prisma is explicitly pointed to that schema. Existing Redis/Key Value is reused with BullMQ's `peoplecore` prefix. No other application resources were renamed, deleted or reconfigured.
 
-### API image Prisma CLI pin (December 10, 2026)
+## Functional and test limitations
 
-The first Compose attempt showed `npx prisma generate` downloading an unpinned Prisma 8 release candidate because the API package declared `@prisma/client` but did not declare the matching Prisma CLI. The API package now pins both `@prisma/client` and `prisma` to `6.19.3`, and the Dockerfile invokes the package script so the local pinned CLI is used. The user subsequently confirmed that `docker compose build api` completed successfully.
+- The hosted Render free deployment does not include a background worker. Queued SMTP/calendar outbox events are not processed in the hosted setup.
+- The AI provider is deterministic mock mode. A real hosted LLM has not been configured or demonstrated.
+- Retrieval uses feature-hash vectors rather than pgvector or a managed embedding service.
+- Render document upload path is `/tmp/peoplecore-uploads`, which is ephemeral. Configure persistent object storage before relying on uploaded documents.
+- Payroll export is mock CSV only; no bank transfer or real payment is made.
+- A Playwright end-to-end recording, encrypted offsite backup/restore evidence and external monitoring are not yet available.
 
-## Important implementation boundaries
+## Shared free database expiry
 
-- Sign-up creates a real organization and a real Admin account in PostgreSQL; no demo credentials or seeded fake company are included.
-- `.env.example` contains configuration placeholders for secrets only. Replace them with locally generated secrets in `.env` before starting. It does not seed placeholder employees or salary records.
-- Payroll output is a calculation and CSV export only. It does not send bank instructions or initiate payments.
-- AI defaults to a deterministic local mock provider. The OpenAI-compatible provider is optional and requires the user's own server-side configuration. The retrieval baseline uses deterministic feature-hash vectors rather than pgvector/managed embeddings. The agent workflow records a human approval checkpoint and does not autonomously execute payroll or HR changes.
-- Email and calendar integrations require SMTP/webhook configuration; without it, the event is retained as an auditable local outbox operation.
-- Cloud hosting, managed HTTPS, encrypted offsite backups, external monitoring, and production restore drills require target-environment configuration and evidence. Local Docker Compose is the runnable assessment/demo environment.
+The reused Render Postgres free instance reports an expiry date of **3 January 2027**. It is a temporary demo datastore and has no production backup guarantee. Keep synthetic demo records only and back up any required work before that date.
 
-### API image Prisma CLI pin (December 10, 2026)
+## Leave form
 
-The first Compose attempt showed `npx prisma generate` downloading an unpinned Prisma 8 release candidate because the API package declared `@prisma/client` but did not declare the matching Prisma CLI. The API package now pins both `@prisma/client` and `prisma` to `6.19.3`, and the Dockerfile invokes the package script so the local pinned CLI is used. This is a targeted build fix; rebuild the API image and verify the full Compose stack on the target Windows/Docker host.
+Leave requests require the authenticated user to be linked to an Employee record. First-time Admin signup does not automatically create an employee profile. Use an employee account for a self-service leave submission. The reason must be at least eight characters.
 
+## Security and privacy
+
+Use synthetic records only. Do not add real employee payroll information, credentials or other sensitive data. Keep `.env` out of GitHub. Render generated JWT/webhook secrets were set by the Blueprint and are not committed to the repository.
