@@ -6,7 +6,7 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-ARG NEXT_PUBLIC_API_URL=http://localhost:4017/api/v1
+ARG NEXT_PUBLIC_API_URL=https://peoplecore-api.onrender.com/api/v1
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
 RUN npm run build
 FROM node:22-alpine AS runner
