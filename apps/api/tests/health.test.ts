@@ -1,0 +1,2 @@
+import request from 'supertest';import app from '../src/app';
+describe('PeopleCore API',()=>{it('health endpoint responds',async()=>{const r=await request(app).get('/api/v1/health');expect([200,503]).toContain(r.status);expect(r.body.service).toBe('peoplecore-api');});it('rejects invalid sign-up input',async()=>{const r=await request(app).post('/api/v1/auth/signup').send({email:'bad',password:'x'});expect(r.status).toBe(400);});});

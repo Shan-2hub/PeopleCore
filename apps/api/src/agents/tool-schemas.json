@@ -1,0 +1,52 @@
+{
+  "version": "1.0.0",
+  "tools": [
+    {
+      "name": "read_leave_request",
+      "description": "Read one leave request already authorized to the caller's organization.",
+      "readOnly": true,
+      "authorizationScopes": [
+        "ADMIN",
+        "HR_OFFICER",
+        "MANAGER"
+      ],
+      "input": {
+        "type": "object",
+        "required": [
+          "contextId"
+        ],
+        "properties": {
+          "contextId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "timeoutMs": 3000
+    },
+    {
+      "name": "read_payroll_run",
+      "description": "Read summary of a payroll run available to payroll administrators.",
+      "readOnly": true,
+      "authorizationScopes": [
+        "ADMIN",
+        "PAYROLL_SPECIALIST"
+      ],
+      "input": {
+        "type": "object",
+        "required": [
+          "contextId"
+        ],
+        "properties": {
+          "contextId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "timeoutMs": 3000
+    }
+  ]
+}

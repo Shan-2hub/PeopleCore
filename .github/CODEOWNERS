@@ -1,0 +1,4 @@
+# Payroll and security-sensitive changes require explicit peer review.
+/apps/api/src/routes/workforce.ts @CODEOWNERS
+/apps/api/prisma/ @CODEOWNERS
+/apps/payroll/ @CODEOWNERS

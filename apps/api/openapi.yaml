@@ -1,0 +1,26 @@
+openapi: 3.0.3
+info:
+  title: PeopleCore HRMS API
+  version: 1.0.0
+servers:
+  - url: http://localhost:4017/api/v1
+security:
+  - bearerAuth: []
+components:
+  securitySchemes:
+    bearerAuth: {type: http, scheme: bearer, bearerFormat: JWT}
+  schemas:
+    Error: {type: object, properties: {error: {type: object, properties: {code: {type: string}, message: {type: string}, requestId: {type: string}}}}}
+paths:
+  /health: {get: {security: [], summary: Health check, responses: {'200': {description: Healthy}}}}
+  /auth/signup: {post: {security: [], summary: Create organization and administrator, requestBody: {required: true, content: {application/json: {schema: {type: object, required: [name,email,password,organizationName], properties: {name: {type: string}, email: {type: string, format: email}, password: {type: string, minLength: 12}, organizationName: {type: string}}}}}}, responses: {'201': {description: Created}, '400': {description: Invalid input}}}}
+  /auth/signin: {post: {security: [], summary: Sign in, responses: {'200': {description: Access token}}}}
+  /employees: {get: {summary: List employees, responses: {'200': {description: Employee page}}}, post: {summary: Create employee, responses: {'201': {description: Employee created}}}}
+  /departments: {get: {summary: List departments, responses: {'200': {description: Departments}}}, post: {summary: Create department, responses: {'201': {description: Department created}}}}
+  /attendance: {get: {summary: List attendance, responses: {'200': {description: Attendance}}}}
+  /leave: {get: {summary: List leave requests, responses: {'200': {description: Leave requests}}}, post: {summary: Submit leave, responses: {'201': {description: Submitted}}}}
+  /payroll/runs: {get: {summary: List payroll runs, responses: {'200': {description: Payroll runs}}}, post: {summary: Calculate idempotent payroll period, responses: {'201': {description: Calculated}, '409': {description: Duplicate period}}}}
+  /payslips: {get: {summary: List authorized payslips, responses: {'200': {description: Payslips}}}}
+  /reviews: {get: {summary: List performance reviews, responses: {'200': {description: Reviews}}}, post: {summary: Create performance review, responses: {'201': {description: Created}}}}
+  /ai/assistant: {post: {summary: Grounded assistant, responses: {'200': {description: Response with evidence}}}}
+  /ai/agent-runs: {post: {summary: Create human-approval workflow, responses: {'201': {description: Approval checkpoint}}}}

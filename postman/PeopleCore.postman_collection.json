@@ -1,0 +1,12 @@
+{
+  "info":{"name":"PeopleCore API","schema":"https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable":[{"key":"baseUrl","value":"http://localhost:4017/api/v1"},{"key":"accessToken","value":""}],
+  "item":[
+    {"name":"Health","request":{"method":"GET","url":"{{baseUrl}}/health"}},
+    {"name":"Sign up workspace","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"name\":\"Your name\",\"email\":\"you@example.test\",\"password\":\"use-a-new-long-password\",\"organizationName\":\"Your organization\"}"},"url":"{{baseUrl}}/auth/signup"}},
+    {"name":"Sign in","request":{"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\"email\":\"you@example.test\",\"password\":\"your-password\"}"},"url":"{{baseUrl}}/auth/signin"}},
+    {"name":"Employees","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"}],"url":"{{baseUrl}}/employees"}},
+    {"name":"Leave","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"}],"url":"{{baseUrl}}/leave"}},
+    {"name":"Payroll runs","request":{"method":"GET","header":[{"key":"Authorization","value":"Bearer {{accessToken}}"}],"url":"{{baseUrl}}/payroll/runs"}}
+  ]
+}

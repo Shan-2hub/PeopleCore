@@ -1,0 +1,40 @@
+name: PeopleCore quality gates
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  node:
+    runs-on: ubuntu-latest
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://peoplecore:peoplecore-password@localhost:5432/peoplecore
+      REDIS_URL: redis://localhost:6379
+      JWT_ACCESS_SECRET: peoplecore-ci-access-secret-32-characters-minimum
+      JWT_REFRESH_SECRET: peoplecore-ci-refresh-secret-32-characters-minimum
+      INTEGRATION_WEBHOOK_SECRET: peoplecore-ci-webhook-secret-32-characters-minimum
+      WEB_ORIGIN: http://localhost:3017
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 22}
+      - run: cd apps/api && npm install && npx prisma generate && npm run typecheck
+      - run: cd apps/api && npm test -- --passWithNoTests
+      - run: cd apps/web && npm install && npm run typecheck
+  python:
+    runs-on: ubuntu-latest
+    strategy: {matrix: {service: [payroll, analytics]}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -r apps/${{ matrix.service }}/requirements.txt
+      - run: cd apps/${{ matrix.service }} && pytest -q
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t peoplecore-api ./apps/api
+      - run: docker build -t peoplecore-payroll ./apps/payroll
+      - run: docker build -t peoplecore-analytics ./apps/analytics
+      - run: docker build -t peoplecore-web ./apps/web
