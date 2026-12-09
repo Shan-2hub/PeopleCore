@@ -7,6 +7,7 @@ RUN npm run prisma:generate
 COPY tsconfig.json tsconfig.build.json ./
 COPY openapi.yaml ./
 COPY src ./src
+COPY start-render.sh ./start-render.sh
 RUN npm run build
 EXPOSE 4000
-CMD ["sh","-c","npx prisma db push && node dist/server.js"]
+CMD ["sh","./start-render.sh"]

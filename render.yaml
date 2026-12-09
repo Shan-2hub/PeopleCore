@@ -5,12 +5,6 @@ services:
     branch: main
     rootDir: apps/api
     dockerfilePath: ./Dockerfile
-    dockerCommand: >-
-      sh -c 'npx prisma db execute --url "$DATABASE_URL" --file ./prisma/peoplecore_schema.sql &&
-      case "$DATABASE_URL" in *\?*) export DATABASE_URL="${DATABASE_URL}&schema=peoplecore";; *)
-      export DATABASE_URL="${DATABASE_URL}?schema=peoplecore";; esac &&
-      npx prisma db push &&
-      node dist/server.js'
     plan: free
     region: singapore
     healthCheckPath: /api/v1/health
